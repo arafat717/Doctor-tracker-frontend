@@ -159,11 +159,11 @@ starter-pack-with-redux/
 
 ### Desktop view
 
-![Desktop UI preview](public/images/login.jpg)
+![Desktop UI preview](public/images/desktop.PNG)
 
 ### Mobile view
 
-![Mobile UI preview](public/images/otp.jpg)
+![Mobile UI preview](public/images/mobile.PNG)
 
 > These preview images are included as visual references in the repository. For production documentation, replace them with final desktop and mobile application screenshots captured from the actual app UI.
 
