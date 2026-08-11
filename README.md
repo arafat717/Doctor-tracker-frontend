@@ -15,8 +15,7 @@ Doctor Tracker is a healthcare operations dashboard built for modern clinics and
 
 ## Tech Stack
 
-- Next.js 16
-- React 19
+- Next.js
 - TypeScript
 - Redux Toolkit + RTK Query
 - Redux Persist
