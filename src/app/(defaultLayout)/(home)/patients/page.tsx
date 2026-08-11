@@ -1,10 +1,9 @@
-import PatientPage from "@/components/Dashboard/Patient/PatientPage";
-import React from "react";
 
+import PatientsPage from "@/components/Dashboard/Patient/Patientspage";
 const page = () => {
   return (
     <div>
-      <PatientPage/>
+      <PatientsPage/>
     </div>
   );
 };

@@ -12,8 +12,9 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Starter kit",
-  description: "starter kit for nextjs with redux and redux persist",
+  title: "Doctor tracker",
+  description:
+    "A secure portal for doctors to manage their patients and appointments.",
 };
 
 export default function RootLayout({
