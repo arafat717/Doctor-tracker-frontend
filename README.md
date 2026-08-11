@@ -39,7 +39,7 @@ Before you begin, make sure you have the following installed:
 
 ```bash
 git clone <your-repository-url>
-cd starter-pack-with-redux
+cd Doctor-tracker-frontend
 ```
 
 ### 2. Install dependencies
