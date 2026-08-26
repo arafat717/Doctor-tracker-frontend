@@ -1,120 +1,124 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-"use client";
-
-import React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { toast } from "sonner";
-import { Loader2, Plus } from "lucide-react";
-
+/* eslint-disable react/no-unescaped-entities */
+import { useState } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useAddPatientToDoctorMutation } from "@/redux/api/doctorApi";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { FieldValues } from "react-hook-form";
+import Form from "@/components/Common/Form/Form";
+import NInput from "@/components/Common/Form/NInput";
+import NPhone from "@/components/Common/Form/NPhone";
 
-const patientSchema = z.object({
-  name: z.string().trim().min(2, "Patient name is required"),
-  condition: z.string().trim().optional(),
-  address: z.string().trim().optional(),
-  phone: z.string().trim().optional(),
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCreateDoctorMutation } from "@/redux/api/doctorApi";
+import { toast } from "sonner";
+
+export const createDoctorValidationSchema = z.object({
+  name: z
+    .string("Name is required")
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must not exceed 100 characters"),
+  email: z
+    .string("Email is required")
+    .email("Please provide a valid email address"),
+  phone: z.string("Phone is required"),
+  specialization: z
+    .string("Specialization is required")
+    .min(2, "Specialization is required")
+    .max(100, "Specialization must not exceed 100 characters"),
 });
 
-type PatientFormValues = z.infer<typeof patientSchema>;
+export function AddDoctorModal() {
+  const [open, setOpen] = useState(false);
+  const [addDoctor] = useCreateDoctorMutation();
 
-const emptyValues: PatientFormValues = {
-  name: "",
-  condition: "",
-  address: "",
-  phone: "",
-};
-
-interface AddPatientFormProps {
-  doctorId: string;
-  onAdded?: () => void;
-}
-
-export default function AddPatientForm({
-  doctorId,
-  onAdded,
-}: AddPatientFormProps) {
-  const [addPatient, { isLoading }] = useAddPatientToDoctorMutation();
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<PatientFormValues>({
-    resolver: zodResolver(patientSchema),
-    defaultValues: emptyValues,
-  });
-
-  const onSubmit = async (values: PatientFormValues) => {
-    const toastId = toast.loading("Adding patient...");
+  const handleSubmti = async (data: FieldValues) => {
+    const toastId = toast.loading("Adding...");
     try {
-      await addPatient({ id: doctorId, patientData: values }).unwrap();
-      toast.success("Patient added successfully", { id: toastId });
-      reset(emptyValues);
-      onAdded?.();
+      const res = await addDoctor(data);
+      console.log("res==>", res);
+      if (res.data) {
+        toast.success(
+          (res.data as any)?.message || "Doctor added successfully!",
+          { id: toastId },
+        );
+        setOpen(false); // Closes the dialog on success
+      } else {
+        toast.error(
+          (res?.error as any)?.message || "Failed to add doctor",
+          { id: toastId },
+        );
+      }
     } catch (err: any) {
-      toast.error(err?.data?.message ?? "Could not add patient", {
-        id: toastId,
-      });
+      toast.error(err?.message || "An error occurred", { id: toastId });
     }
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="rounded-xl border border-dashed border-[#CBD5E1] p-4 space-y-3"
-    >
-      <p className="text-sm font-semibold text-[#111827]">Add a patient</p>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="inline-flex items-center gap-2 rounded-lg bg-[#128C84] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#02423d] hover:shadow-md active:scale-95">
+          <Plus size={18} strokeWidth={2.5} />
+          Add Doctor
+        </Button>
+      </DialogTrigger>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="patient-name">Name</Label>
-          <Input id="patient-name" placeholder="Full name" {...register("name")} />
-          {errors.name && (
-            <p className="text-xs text-red-500">{errors.name.message}</p>
-          )}
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="patient-condition">Condition</Label>
-          <Input
-            id="patient-condition"
-            placeholder="e.g. Hypertension"
-            {...register("condition")}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="patient-phone">Phone</Label>
-          <Input id="patient-phone" placeholder="Optional" {...register("phone")} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="patient-address">Address</Label>
-          <Input
-            id="patient-address"
-            placeholder="Optional"
-            {...register("address")}
-          />
-        </div>
-      </div>
+      <DialogContent className="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>Add New Doctor</DialogTitle>
+          <DialogDescription>
+            Enter the details of the new doctor below. Click save when you're
+            done.
+          </DialogDescription>
+        </DialogHeader>
 
-      <Button
-        type="submit"
-        size="sm"
-        disabled={isLoading}
-        className="bg-[#128C84] hover:bg-[#0F766E] text-white"
-      >
-        {isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
-        ) : (
-          <>
-            <Plus className="w-4 h-4 mr-1" /> Add patient
-          </>
-        )}
-      </Button>
-    </form>
+        <Form
+          onSubmit={handleSubmti}
+          resolver={zodResolver(createDoctorValidationSchema)}
+        >
+          <div className="grid gap-4 py-2">
+            <NInput
+              type="text"
+              name="name"
+              placeholder="Name"
+              label="Doctor Name"
+            />
+            <NInput
+              type="email"
+              name="email"
+              placeholder="Email"
+              label="Doctor Email"
+            />
+            <NPhone
+              name="phone"
+              placeholder="Phone Number"
+              label="Phone Number"
+              defaultCountry="bd"
+            />
+            <NInput
+              type="text"
+              name="specialization"
+              placeholder="Specialization"
+              label="Specialization"
+            />
+          </div>
+
+          <DialogFooter className="mt-4">
+            <Button type="submit" className="bg-[#128C84] hover:bg-[#2f948d]">
+              Save Doctor
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
   );
 }

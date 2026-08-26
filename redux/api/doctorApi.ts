@@ -13,7 +13,7 @@ export const doctorApi = baseApi.injectEndpoints({
           });
         }
         return {
-          url: "/doctors",
+          url: "/doctor",
           method: "GET",
           params: params,
         };
@@ -23,7 +23,7 @@ export const doctorApi = baseApi.injectEndpoints({
 
     getSingleDoctor: builder.query({
       query: (id: any) => ({
-        url: `/doctors/${id}`,
+        url: `/doctor/${id}`,
         method: "GET",
       }),
       providesTags: ["doctors"],
@@ -31,7 +31,7 @@ export const doctorApi = baseApi.injectEndpoints({
 
     createDoctor: builder.mutation({
       query: (credentials: any) => ({
-        url: "/doctors",
+        url: "/doctor/create-doctor",
         method: "POST",
         body: credentials,
       }),
@@ -55,31 +55,46 @@ export const doctorApi = baseApi.injectEndpoints({
       invalidatesTags: ["doctors"],
     }),
 
+    // getDoctorsPatients: builder.query({
+    //   query: (id: any) => ({
+    //     url: `/doctor/${id}/patients`,
+    //     method: "GET",
+    //   }),
+    //   providesTags: ["doctors"],
+    // }),
+
     getDoctorsPatients: builder.query({
-      query: (id: any) => ({
-        url: `/doctors/${id}/patients`,
-        method: "GET",
-      }),
+      query: ({
+        id,
+        args,
+      }: {
+        id: string;
+        args?: { name: string; value: any }[];
+      }) => {
+        const params: Record<string, string> = {};
+
+        if (args) {
+          args.forEach((item) => {
+            if (item.value !== undefined && item.value !== "") {
+              params[item.name] = String(item.value);
+            }
+          });
+        }
+
+        return {
+          url: `/doctor/${id}/patients`,
+          method: "GET",
+          params, // plain object — axios/fetch will serialize this correctly
+        };
+      },
       providesTags: ["doctors"],
     }),
 
     addPatientToDoctor: builder.mutation({
       query: (data: any) => ({
-        url: `doctors/${data?.id}/patients`,
+        url: `doctor/${data.id}/patients`,
         method: "POST",
-        body: data?.patientData,
-      }),
-      invalidatesTags: ["doctors"],
-    }),
-
-    // NOTE: not present in the backend routes you shared yet (doctor.route.ts
-    // only has GET/POST for :doctorId/patients). Add a matching
-    // `DELETE /patients/:id` route + controller + service on the backend —
-    // e.g. PatientController.deletePatient calling prisma.patient.delete.
-    deletePatient: builder.mutation({
-      query: (id: any) => ({
-        url: `/patients/${id}`,
-        method: "DELETE",
+        body: data.patientData,
       }),
       invalidatesTags: ["doctors"],
     }),
@@ -94,5 +109,4 @@ export const {
   useUpdateDoctorMutation,
   useGetDoctorsPatientsQuery,
   useAddPatientToDoctorMutation,
-  useDeletePatientMutation,
 } = doctorApi;

@@ -2,34 +2,27 @@
 
 import { baseApi } from "./baseApi";
 
-export interface Event {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  location: string;
-  capacity?: number;
-}
 
-export interface EventsResponse {
-  success: boolean;
-  data: Event[];
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-  };
-}
 
 export const eventApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllOverview: builder.query({
-      query: () => ({
-        url: `/dashboard/summary`,
-        method: "GET",
-      }),
+      query: (args: any) => {
+        const params = new URLSearchParams();
+
+        if (args) {
+          args.forEach((item: any) => {
+            params.append(item.name, item.value as string);
+          });
+        }
+        return {
+          url: `/analytics`,
+          method: "GET",
+          params: params,
+        };
+      },
     }),
   }),
 });
 
-export const {useGetAllOverviewQuery} = eventApi;
+export const { useGetAllOverviewQuery } = eventApi;

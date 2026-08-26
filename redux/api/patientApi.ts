@@ -13,7 +13,7 @@ export const patientApi = baseApi.injectEndpoints({
           });
         }
         return {
-          url: "/patients",
+          url: "/patient",
           method: "GET",
           params: params,
         };
@@ -23,7 +23,7 @@ export const patientApi = baseApi.injectEndpoints({
 
     getSinglePatient: builder.query({
       query: (id: any) => ({
-        url: `/patients/${id}`,
+        url: `/patient/${id}`,
         method: "GET",
       }),
       providesTags: ["patients"],
@@ -31,21 +31,19 @@ export const patientApi = baseApi.injectEndpoints({
 
     deletePatient: builder.mutation({
       query: (id: any) => ({
-        url: `/patients/${id}`,
+        url: `/patient/${id}`,
         method: "DELETE",
       }),
-      // Also invalidate "doctors" so a doctor's patient count / patient
-      // list refetches after one of their patients is removed here.
-      invalidatesTags: ["patients", "doctors"],
+      invalidatesTags: ["patients"],
     }),
 
     updatePatient: builder.mutation({
       query: (data: any) => ({
-        url: `/patients/${data?.id}`,
+        url: `/patient/${data?.id}`,
         method: "PATCH",
         body: data?.data,
       }),
-      invalidatesTags: ["patients", "doctors"],
+      invalidatesTags: ["patients"],
     }),
   }),
 });
