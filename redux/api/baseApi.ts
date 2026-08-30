@@ -2,6 +2,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { logout } from "../features/authSlice";
 import { RootState } from "../store";
+import Cookies from "js-cookie";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -17,7 +18,9 @@ const baseQueryWithAuth: ReturnType<typeof fetchBaseQuery> = async (
   const rawBaseQuery = fetchBaseQuery({
     baseUrl,
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as RootState).auth?.token;
+      // const token = (getState() as RootState).auth?.token;
+      const token = Cookies.get("accessToken");
+      Cookies.get();
       if (token) {
         headers.set("Authorization", `${token}`);
       }
